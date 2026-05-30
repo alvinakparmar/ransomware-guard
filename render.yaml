@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: ransomware-guard
+    runtime: python
+    repo: https://github.com/YOUR_USERNAME/ransomware-guard
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ransomware-db
+          property: connectionString
+
+  - type: worker
+    name: ransomware-monitor
+    runtime: python
+    repo: https://github.com/YOUR_USERNAME/ransomware-guard
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python monitor.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.0
+
+databases:
+  - name: ransomware-db
+    plan: free

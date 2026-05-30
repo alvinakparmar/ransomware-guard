@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Ransomware Guard | Blockchain-Powered Protection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            color: #eef5ff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated mesh gradient overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 70% 40%, rgba(76, 130, 250, 0.08), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            backdrop-filter: blur(16px);
+            background: rgba(15, 25, 45, 0.85);
+            border-bottom: 1px solid rgba(72, 187, 255, 0.2);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #4c82fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #ff6b6b, #e94560);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #eef5ff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #4c82fa;
+        }
+
+        .register-btn {
+            background: linear-gradient(95deg, #4c82fa, #7e6bff);
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white !important;
+            font-weight: 600;
+        }
+
+        .register-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(76, 130, 250, 0.4);
+        }
+
+        /* Sliding Container */
+        .slider-container {
+            position: relative;
+            width: 100%;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .pages-wrapper {
+            display: flex;
+            width: 400%;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .page {
+            width: 25%;
+            min-height: 100vh;
+            padding: 100px 2rem 4rem 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Page Content Styles */
+        .hero-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            padding-top: 3rem;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #8cabff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #9ab3d5;
+            margin-bottom: 2rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 3rem auto;
+        }
+
+        .feature-card {
+            background: rgba(10, 20, 35, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 1.8rem;
+            border: 1px solid rgba(76, 130, 250, 0.25);
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: #4c82fa;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        .feature-desc {
+            color: #9ab3d5;
+            line-height: 1.5;
+        }
+
+        /* Test Section */
+        .test-section {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(10, 20, 35, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 1px solid rgba(76, 130, 250, 0.25);
+        }
+
+        .code-block {
+            background: #0a0f1e;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            border: 1px solid rgba(76, 130, 250, 0.3);
+        }
+
+        .test-btn {
+            background: linear-gradient(95deg, #4c82fa, #7e6bff);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 1rem;
+        }
+
+        .test-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(76, 130, 250, 0.4);
+        }
+
+        /* Developer Cards */
+        .dev-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 2rem auto;
+        }
+
+        .dev-card {
+            background: rgba(10, 20, 35, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            text-align: center;
+            border: 1px solid rgba(76, 130, 250, 0.25);
+            transition: all 0.3s;
+        }
+
+        .dev-card:hover {
+            transform: translateY(-5px);
+            border-color: #e94560;
+        }
+
+        .dev-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .dev-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .dev-role {
+            color: #4c82fa;
+            margin-bottom: 0.5rem;
+        }
+
+        .dev-desc {
+            color: #9ab3d5;
+            font-size: 0.85rem;
+        }
+
+        /* Slider Navigation */
+        .slider-nav {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+            background: rgba(15, 25, 45, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 0.8rem 1.5rem;
+            border-radius: 40px;
+            border: 1px solid rgba(76, 130, 250, 0.3);
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-dot.active {
+            background: #4c82fa;
+            width: 24px;
+            border-radius: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+            .hero-title {
+                font-size: 2rem;
+            }
+            .page {
+                padding: 120px 1rem 4rem 1rem;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #6b86a8;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+   <!-- Navigation Bar -->
+<nav class="navbar">
+    <div class="logo">🛡️ Ransomware<span>Guard</span></div>
+    <div class="nav-links">
+        <a onclick="goToPage(0)">🏠 Home</a>
+        <a onclick="goToPage(1)">📖 About</a>
+        <a onclick="goToPage(2)">🧪 Test System</a>
+        <a onclick="goToPage(3)">👨‍💻 Developer</a>
+        <button onclick="window.location.href='/login'" style="background: linear-gradient(95deg, #4c82fa, #7e6bff); padding: 8px 20px; border-radius: 40px; color: white; font-weight: 600; border: none; cursor: pointer;">
+            <i class="fas fa-user-plus"></i> Register / Login
+        </button>
+    </div>
+</nav>
+
+    <!-- Sliding Pages Container -->
+    <div class="slider-container">
+        <div class="pages-wrapper" id="pagesWrapper">
+            <!-- PAGE 1: HOME -->
+            <div class="page">
+                <div class="hero-section">
+                    <div class="hero-title">Blockchain-Powered<br>Ransomware Protection</div>
+                    <div class="hero-subtitle">Real-time detection. Immutable evidence. Complete peace of mind.</div>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🛡️</div>
+                            <div class="feature-title">Real-time Detection</div>
+                            <div class="feature-desc">Monitors your Desktop, Documents, and Downloads for ransomware activity 24/7.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🔗</div>
+                            <div class="feature-title">Blockchain Evidence</div>
+                            <div class="feature-desc">Store attack evidence immutably on Ethereum Sepolia. Tamper-proof audit trail.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🦊</div>
+                            <div class="feature-title">MetaMask Integration</div>
+                            <div class="feature-desc">Connect your wallet and store evidence with your own private key.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <div class="feature-title">Live Dashboard</div>
+                            <div class="feature-desc">Real-time alerts, file activity feed, and threat status visualization.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    🛡️ Protecting your digital assets with blockchain technology
+                </div>
+            </div>
+
+            <!-- PAGE 2: ABOUT -->
+            <div class="page">
+                <div class="hero-section">
+                    <div class="hero-title">📖 About the System</div>
+                    <div class="hero-subtitle">How RansomwareGuard protects your files</div>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🔍</div>
+                            <div class="feature-title">How It Works</div>
+                            <div class="feature-desc">The system monitors your file system for suspicious extensions (.encrypted, .crypt, .locky, etc.). When detected, it creates a forensic record and stores it on the blockchain.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">⛓️</div>
+                            <div class="feature-title">Why Blockchain?</div>
+                            <div class="feature-desc">Blockchain provides an immutable, tamper-proof ledger. Once evidence is stored, it cannot be altered or deleted by anyone - not even us.</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🛡️</div>
+                            <div class="feature-title">Detection Methods</div>
+                            <div class="feature-desc">• Suspicious file extensions (30+ ransomware patterns)<br>• File creation monitoring<br>• File modification detection<br>• File rename tracking</div>
+                        </div>
+                    </div>
+                    
+                    <div class="test-section" style="margin-top: 2rem;">
+                        <h3><i class="fas fa-chart-line"></i> System Architecture</h3>
+                        <div class="code-block">
+                            Monitor.py (File Watcher) → Alert Detection → Blockchain Storage → Dashboard Display
+                        </div>
+                        <p style="margin-top: 1rem;">Built with: Python, Flask, Web3.py, Watchdog, Socket.IO, Ethers.js</p>
+                    </div>
+                </div>
+                <div class="footer">
+                    🔗 Every alert creates an immutable record on Ethereum Sepolia
+                </div>
+            </div>
+
+            <!-- PAGE 3: TEST THE SYSTEM -->
+            <div class="page">
+                <div class="hero-section">
+                    <div class="hero-title">🧪 Test the System</div>
+                    <div class="hero-subtitle">Simulate a ransomware attack and see the system in action</div>
+                    
+                    <div class="test-section">
+                        <h3><i class="fas fa-flask"></i> Quick Test Instructions</h3>
+                        <div class="code-block">
+                            <strong>Method 1: Create test files manually</strong><br>
+                            echo "test" > ~/Desktop/test1.encrypted<br>
+                            echo "test" > ~/Desktop/test2.enc<br>
+                            echo "test" > ~/Desktop/test3.crypt
+                        </div>
+                        <div class="code-block">
+                            <strong>Method 2: Run simulation script</strong><br>
+                            python simulate.py<br>
+                            Choose option 1 (Basic test) or 6 (Quick test)
+                        </div>
+                        <div class="code-block">
+                            <strong>Method 3: Watch live dashboard</strong><br>
+                            Go to <strong>Dashboard</strong> after login to see real-time alerts
+                        </div>
+                        
+                        <button class="test-btn" onclick="window.location.href='/login'">
+                            <i class="fas fa-chalkboard-user"></i> Go to Dashboard
+                        </button>
+                    </div>
+
+                    <div class="test-section" style="margin-top: 2rem;">
+                        <h3><i class="fas fa-check-circle"></i> What to Expect</h3>
+                        <div class="code-block">
+                            ✅ Real-time file detection<br>
+                            ✅ Immediate alert on dashboard<br>
+                            ✅ File details (name + location)<br>
+                            ✅ Option to store on blockchain via MetaMask<br>
+                            ✅ Verification link on Etherscan
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    🧪 Test files are completely safe - only create .encrypted files
+                </div>
+            </div>
+
+            <!-- PAGE 4: DEVELOPER DETAILS -->
+            <div class="page">
+                <div class="hero-section">
+                    <div class="hero-title">👨‍💻 Developer</div>
+                    <div class="hero-subtitle">About the creator of RansomwareGuard</div>
+                    
+                    <div class="dev-grid">
+                        <div class="dev-card">
+                            <div class="dev-icon">👩‍💻</div>
+                            <div class="dev-name">Alvina Parmar</div>
+                            <div class="dev-role">Full Stack Developer</div>
+                            <div class="dev-desc">Cybersecurity enthusiast with expertise in blockchain integration and threat detection systems.</div>
+                        </div>
+                        <div class="dev-card">
+                            <div class="dev-icon">🎓</div>
+                            <div class="dev-name">Final Year Project</div>
+                            <div class="dev-role">Blockchain + Cybersecurity</div>
+                            <div class="dev-desc">Academic project demonstrating ransomware detection with immutable evidence storage.</div>
+                        </div>
+                        <div class="dev-card">
+                            <div class="dev-icon">📧</div>
+                            <div class="dev-name">Contact</div>
+                            <div class="dev-role">alvina.parmar@example.com</div>
+                            <div class="dev-desc">For inquiries, feedback, or collaboration opportunities.</div>
+                        </div>
+                    </div>
+
+                    <div class="test-section">
+                        <h3><i class="fas fa-tools"></i> Technologies Used</h3>
+                        <div class="code-block">
+                            🐍 Python & Flask - Backend API & Web Server<br>
+                            🔗 Web3.py - Ethereum Blockchain Integration<br>
+                            👁️ Watchdog - Real-time File System Monitoring<br>
+                            📡 Socket.IO - Live WebSocket Updates<br>
+                            🎨 HTML/CSS/JS - Modern Responsive Dashboard<br>
+                            🦊 MetaMask - User Wallet Integration<br>
+                            ⛓️ Solidity - Smart Contract Development
+                        </div>
+                    </div>
+                </div>
+                <div class="footer">
+                    🛡️ Developed by Alvina Parmar | Final Year Project 2026
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slider Navigation Dots -->
+    <div class="slider-nav">
+        <div class="nav-dot active" onclick="goToPage(0)"></div>
+        <div class="nav-dot" onclick="goToPage(1)"></div>
+        <div class="nav-dot" onclick="goToPage(2)"></div>
+        <div class="nav-dot" onclick="goToPage(3)"></div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        const pagesWrapper = document.getElementById('pagesWrapper');
+        const dots = document.querySelectorAll('.nav-dot');
+
+        function goToPage(pageIndex) {
+            currentPage = pageIndex;
+            pagesWrapper.style.transform = `translateX(-${pageIndex * 25}%)`;
+            
+            // Update active dot
+            dots.forEach((dot, index) => {
+                if (index === pageIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        // Optional: Keyboard navigation (left/right arrows)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && currentPage > 0) {
+                goToPage(currentPage - 1);
+            } else if (e.key === 'ArrowRight' && currentPage < 3) {
+                goToPage(currentPage + 1);
+            }
+        });
+
+        // Optional: Touch swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            if (touchEndX < touchStartX - 50 && currentPage < 3) {
+                goToPage(currentPage + 1);
+            }
+            if (touchEndX > touchStartX + 50 && currentPage > 0) {
+                goToPage(currentPage - 1);
+            }
+        });
+    </script>
+</body>
+</html>

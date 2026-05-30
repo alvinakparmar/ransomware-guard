@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Ransomware Guard | Blockchain Security</title>
+    
+    <!-- Google Fonts + Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    
+    <!-- ethers + Socket.IO -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            color: #eef5ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* Animated mesh gradient overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 70% 40%, rgba(76, 130, 250, 0.08), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .container { position: relative; z-index: 2; max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+        
+        /* Glassmorphism Navbar */
+        .navbar {
+            backdrop-filter: blur(16px);
+            background: rgba(15, 25, 45, 0.6);
+            border-radius: 2rem;
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        .logo { font-size: 1.8rem; font-weight: 700; background: linear-gradient(135deg, #fff, #4c82fa); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.5px; }
+        .logo span { background: linear-gradient(135deg, #ff6b6b, #e94560); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .nav-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+        
+        /* Buttons */
+        .btn { padding: 10px 20px; border-radius: 40px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; border: none; font-family: 'Inter', sans-serif; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 8px; backdrop-filter: blur(8px); }
+        .btn-primary { background: linear-gradient(95deg, #4c82fa, #7e6bff); color: white; box-shadow: 0 2px 8px rgba(76,130,250,0.3); }
+        .btn-primary:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(76,130,250,0.5); }
+        .btn-danger { background: rgba(233,69,96,0.85); border: 1px solid rgba(255,107,107,0.5); color: white; }
+        .btn-danger:hover { background: #e94560; transform: scale(1.02); }
+        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #eef5ff; }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: #4c82fa; }
+        
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card {
+            background: rgba(10, 20, 35, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.4rem;
+            border: 1px solid rgba(76,130,250,0.25);
+            transition: all 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-4px); border-color: #4c82fa; box-shadow: 0 12px 28px -8px rgba(0,0,0,0.4); }
+        .stat-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; color: #9ab3d5; margin-bottom: 0.5rem; }
+        .stat-number { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #fff, #8cabff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        
+        /* Threat Panel (animated) */
+        .threat-panel {
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            margin-bottom: 2rem;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .threat-indicator { display: flex; align-items: center; gap: 12px; }
+        .shield-icon { font-size: 2rem; transition: all 0.2s; }
+        .threat-text { font-weight: 700; font-size: 1.2rem; letter-spacing: -0.2px; }
+        
+        /* Alert Cards */
+        .alerts-grid { display: flex; flex-direction: column; gap: 1rem; margin: 1.5rem 0; }
+        .alert-card {
+            background: rgba(15, 25, 45, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            border-left: 5px solid #e94560;
+            transition: all 0.2s;
+        }
+        .alert-card:hover { background: rgba(25, 40, 65, 0.8); transform: translateX(5px); }
+        .alert-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+        .alert-id { font-family: monospace; font-size: 0.8rem; background: rgba(0,0,0,0.4); padding: 2px 8px; border-radius: 20px; color: #ffb347; }
+        .alert-time { font-size: 0.7rem; color: #a0bbdf; }
+        .alert-reason { font-weight: 600; margin: 0.5rem 0; }
+        .file-list { background: rgba(0,0,0,0.3); border-radius: 1rem; padding: 0.75rem; margin: 0.75rem 0; font-size: 0.75rem; }
+        .file-item { padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+        .file-name { color: #ff8c69; font-weight: 500; }
+        .file-path { color: #9aaec9; word-break: break-all; font-size: 0.7rem; }
+        .store-btn { background: linear-gradient(95deg, #4c82fa, #7e6bff); border: none; padding: 6px 14px; border-radius: 30px; color: white; font-weight: 500; cursor: pointer; transition: 0.2s; margin-top: 6px; }
+        .store-btn:hover { transform: scale(1.02); box-shadow: 0 0 8px #4c82fa; }
+        .tx-link { color: #6eff9e; text-decoration: none; font-size: 0.75rem; word-break: break-all; }
+        .tx-link:hover { text-decoration: underline; }
+        
+        /* Live Feed */
+        .live-feed {
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            max-height: 280px;
+            overflow-y: auto;
+            border: 1px solid rgba(76,130,250,0.2);
+        }
+        .feed-item { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); font-family: monospace; font-size: 0.75rem; display: flex; gap: 12px; align-items: center; }
+        .feed-suspicious { color: #ff9f6e; border-left: 3px solid #e94560; padding-left: 8px; }
+        .feed-normal { color: #99c2ff; border-left: 3px solid #4c82fa; padding-left: 8px; }
+        .feed-blockchain { color: #c0ffb0; border-left: 3px solid #6eff9e; padding-left: 8px; }
+        
+        .footer { text-align: center; margin: 2rem 0 1rem; font-size: 0.7rem; color: #6b86a8; }
+        @media (max-width: 680px) { .container { padding: 1rem; } .navbar { flex-direction: column; align-items: stretch; gap: 12px; } .threat-panel { flex-direction: column; align-items: flex-start; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="navbar">
+        <div class="logo">🛡️ Ransomware<span>Guard</span></div>
+        <div class="nav-buttons">
+            <button id="logoutBtn" class="btn btn-outline"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            <button id="metamaskBtn" class="btn btn-primary"><i class="fab fa-metamask"></i> Connect MetaMask</button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-title">TOTAL ALERTS</div><div class="stat-number" id="totalAlerts">0</div></div>
+        <div class="stat-card"><div class="stat-title">BLOCKCHAIN RECORDS</div><div class="stat-number" id="blockchainAlerts">0</div></div>
+        <div class="stat-card"><div class="stat-title">LIVE STATUS</div><div class="stat-number" id="systemStatus"><i class="fas fa-shield-alt"></i> Active</div></div>
+    </div>
+
+    <!-- Animated Threat Panel -->
+    <div class="threat-panel" id="threatPanel">
+        <div class="threat-indicator"><i class="fas fa-shield-alt shield-icon" id="shieldIcon"></i><span class="threat-text" id="threatMessage">🔍 Monitoring system...</span></div>
+        <div><button id="clearLogsBtn" class="btn btn-danger"><i class="fas fa-trash-alt"></i> Clear Logs</button></div>
+    </div>
+
+    <!-- Alerts Section -->
+    <h3 style="margin-bottom: 0.5rem;"><i class="fas fa-bell"></i> Recent Ransomware Alerts</h3>
+    <div id="alertsList" class="alerts-grid"><div style="text-align: center; padding: 2rem;">Loading alerts...</div></div>
+
+    <!-- Live Feed -->
+    <h3 style="margin: 1.5rem 0 0.5rem;"><i class="fas fa-rss"></i> Live Activity Feed</h3>
+    <div class="live-feed" id="liveFeed"><div style="text-align: center;">Connecting to real-time feed...</div></div>
+
+    <div class="footer">🛡️ Blockchain-Powered Protection | Developed by Alvina Parmar</div>
+</div>
+
+<script>
+    // ---------- Ethers / MetaMask ----------
+    let provider, signer, userAddress = null;
+    let socket = null;
+    let contractAbi = null;
+    let contractAddress = null;
+    
+    // DOM elements
+    const totalAlertsSpan = document.getElementById('totalAlerts');
+    const blockchainAlertsSpan = document.getElementById('blockchainAlerts');
+    const alertsContainer = document.getElementById('alertsList');
+    const liveFeedDiv = document.getElementById('liveFeed');
+    const threatMessageSpan = document.getElementById('threatMessage');
+    const shieldIcon = document.getElementById('shieldIcon');
+    const metamaskBtn = document.getElementById('metamaskBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const clearLogsBtn = document.getElementById('clearLogsBtn');
+    
+    // Helper: update threat UI
+    function updateThreatUI(status, count = 0) {
+        if (status === 'detected') {
+            threatMessageSpan.innerHTML = '🚨 RANSOMWARE DETECTED! Take action.';
+            shieldIcon.style.color = '#ff6b6b';
+            shieldIcon.style.textShadow = '0 0 6px #ff4d4d';
+        } else if (status === 'watching') {
+            threatMessageSpan.innerHTML = `⚠️ Watching (${count} suspicious files)`;
+            shieldIcon.style.color = '#ffb347';
+        } else {
+            threatMessageSpan.innerHTML = '🟢 System secure — no active threats';
+            shieldIcon.style.color = '#6eff9e';
+        }
+    }
+    
+    // Socket.IO setup
+    function initSocket() {
+        socket = io();
+        socket.on('connect', () => addToFeed('🔌 Real-time connection established', 'normal'));
+        socket.on('new_alert', (alert) => { addToFeed(`🚨 ALERT: ${alert.reason}`, 'suspicious'); fetchStats(); fetchAlerts(); });
+        socket.on('new_event', (event) => { addToFeed(`${event.type.toUpperCase()}: ${event.filename}`, event.suspicious ? 'suspicious' : 'normal'); fetchStats(); });
+        socket.on('blockchain_update', (data) => { addToFeed(`🔗 Blockchain: Alert stored! TX: ${data.tx_hash.substring(0,16)}...`, 'blockchain'); fetchStats(); fetchAlerts(); });
+        socket.on('threat_status_update', (data) => { updateThreatUI(data.status, data.suspicious_count); });
+    }
+    
+    function addToFeed(msg, type) {
+        const feed = liveFeedDiv;
+        const item = document.createElement('div');
+        item.className = `feed-item feed-${type}`;
+        item.innerHTML = `<span>[${new Date().toLocaleTimeString()}]</span> ${msg}`;
+        feed.prepend(item);
+        while (feed.children.length > 60) feed.removeChild(feed.lastChild);
+    }
+    
+    async function fetchStats() {
+        try {
+            const res = await fetch('/api/stats');
+            const stats = await res.json();
+            totalAlertsSpan.innerText = stats.total_alerts || 0;
+            blockchainAlertsSpan.innerText = stats.blockchain_alerts || 0;
+        } catch(e) { console.warn(e); }
+    }
+    
+    async function fetchAlerts() {
+        try {
+            const res = await fetch('/api/alerts');
+            const alerts = await res.json();
+            if (!alerts || alerts.length === 0) { alertsContainer.innerHTML = '<div style="text-align:center; padding:2rem;">🎉 No ransomware detected. System is secure!</div>'; return; }
+            alertsContainer.innerHTML = alerts.slice().reverse().map(alert => `
+                <div class="alert-card">
+                    <div class="alert-header"><span class="alert-id">🆔 ${alert.alert_id}</span><span class="alert-time">${new Date(alert.timestamp).toLocaleString()}</span></div>
+                    <div class="alert-reason">⚠️ ${alert.reason || 'Ransomware detected'}</div>
+                    ${alert.files && alert.files.length ? `<div class="file-list">📁 Detected files:<br>${alert.files.map(f => `<div class="file-item"><span class="file-name">🔴 ${f.name}</span> <span class="file-path">📍 ${f.folder || f.path}</span></div>`).join('')}</div>` : ''}
+                    ${alert.blockchain_tx ? `<div><a href="https://sepolia.etherscan.io/tx/${alert.blockchain_tx}" target="_blank" class="tx-link"><i class="fas fa-link"></i> View on Etherscan</a></div>` : `<button class="store-btn" data-id="${alert.alert_id}" data-reason="${alert.reason.replace(/'/g, "\\'")}" data-files='${JSON.stringify(alert.files || [])}'>🦊 Store on Blockchain (MetaMask)</button>`}
+                </div>
+            `).join('');
+            // attach dynamic store handlers
+            document.querySelectorAll('.store-btn').forEach(btn => {
+                btn.addEventListener('click', () => storeOnBlockchain(btn.dataset.id, btn.dataset.reason, JSON.parse(btn.dataset.files)));
+            });
+        } catch(e) { console.error(e); }
+    }
+    
+    // MetaMask connection & contract interaction
+    async function connectMetaMask() {
+        if (!window.ethereum) { addToFeed('❌ MetaMask not installed!', 'suspicious'); return; }
+        try {
+            const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+            userAddress = accounts[0];
+            provider = new ethers.providers.Web3Provider(window.ethereum);
+            signer = provider.getSigner();
+            metamaskBtn.innerHTML = `<i class="fab fa-metamask"></i> ${userAddress.slice(0,6)}...${userAddress.slice(-4)}`;
+            metamaskBtn.classList.add('btn-primary');
+            addToFeed(`✅ MetaMask connected: ${userAddress.slice(0,10)}...`, 'normal');
+            const network = await provider.getNetwork();
+            if (network.chainId !== 11155111) {
+                addToFeed('⚠️ Please switch to Sepolia network', 'suspicious');
+                try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0xaa36a7' }] }); } catch(e) {}
+            } else {
+                const balance = await provider.getBalance(userAddress);
+                addToFeed(`💰 Balance: ${ethers.utils.formatEther(balance)} ETH`, 'normal');
+            }
+            // fetch contract ABI
+            const abiRes = await fetch('/api/contract_abi');
+            const abiData = await abiRes.json();
+            contractAddress = abiData.address;
+            contractAbi = abiData.abi;
+        } catch(e) { addToFeed(`❌ MetaMask error: ${e.message}`, 'suspicious'); }
+    }
+    
+    async function storeOnBlockchain(alertId, reason, files) {
+        if (!signer) { addToFeed('⚠️ Connect MetaMask first', 'suspicious'); return; }
+        if (!contractAbi) { addToFeed('⚠️ Contract ABI not loaded. Refresh page', 'suspicious'); return; }
+        addToFeed(`🔗 Requesting blockchain storage for alert ${alertId}...`, 'normal');
+        try {
+            const evidence = `Ransomware alert: ${reason}\nFiles: ${files.map(f => f.name).join(', ')}\nTime: ${new Date().toISOString()}`;
+            const contract = new ethers.Contract(contractAddress, contractAbi, signer);
+            const tx = await contract.storeAlert(alertId, reason, evidence);
+            addToFeed(`✍️ TX sent, waiting confirmation...`, 'normal');
+            const receipt = await tx.wait();
+            const txHash = receipt.transactionHash;
+            // notify backend
+            await fetch('/api/store_on_blockchain', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ alert_id: alertId, tx_hash: txHash, user_address: userAddress })
+            });
+            addToFeed(`✅ Stored on blockchain! TX: ${txHash.slice(0,16)}...`, 'blockchain');
+            fetchAlerts();
+        } catch (err) {
+            addToFeed(`❌ TX failed: ${err.message.slice(0,80)}`, 'suspicious');
+        }
+    }
+    
+    async function clearLogs() {
+        if (!confirm('Delete all alerts and events?')) return;
+        await fetch('/api/clear_logs', { method: 'POST' });
+        fetchStats(); fetchAlerts(); addToFeed('🧹 Logs cleared', 'normal');
+    }
+    async function logout() { await fetch('/api/logout', { method: 'POST' }); window.location.href = '/login'; }
+    
+    // initializers
+    initSocket();
+    metamaskBtn.addEventListener('click', connectMetaMask);
+    logoutBtn.addEventListener('click', logout);
+    clearLogsBtn.addEventListener('click', clearLogs);
+    fetchStats(); fetchAlerts();
+    setInterval(() => { fetchStats(); fetchAlerts(); }, 7000);
+</script>
+</body>
+</html>
